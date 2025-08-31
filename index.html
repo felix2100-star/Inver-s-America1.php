@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inver's America</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            background-image: url('https://placehold.co/1920x1080/e5e7eb/6b7280?text=Inversion+y+Crecimiento');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+        .container {
+            max-width: 960px;
+            margin: auto;
+            padding: 2rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            border: 1px solid #e5e7eb;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #1f2937;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #111827;
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+        .input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+        }
+        .paypal-btn {
+            background-color: #ffc439;
+            color: #1f2937;
+        }
+        .paypal-btn:hover {
+            background-color: #e0b030;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #ffffff;
+            margin: auto;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            text-align: center;
+        }
+        .crypto-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background-color: #e2e8f0;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="container p-4">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">Inver's America</h1>
+            <p class="mt-2 text-lg text-gray-600">Invierte de forma inteligente. El futuro es ahora.</p>
+        </header>
+
+        <!-- Crypto Live Ticker -->
+        <section class="card mb-8">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Mercado en Tiempo Real</h2>
+            <div id="crypto-ticker" class="space-y-2">
+                <!-- Los elementos de cripto se generarán con JS -->
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main id="main-app" class="space-y-8">
+
+            <!-- Sección de autenticación (Inicio de sesión/Registro) -->
+            <div id="auth-section" class="card">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Inicia sesión o regístrate</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Correo electrónico</label>
+                        <input type="email" id="email" class="input mt-1" placeholder="tu_correo@ejemplo.com">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+                        <input type="password" id="password" class="input mt-1" placeholder="********">
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="login-btn" class="btn btn-primary w-full">Iniciar sesión</button>
+                        <button id="register-btn" class="btn btn-secondary w-full">Registrar</button>
+                    </div>
+                    <a href="#" id="forgot-password-link" class="block text-center text-sm text-gray-500 hover:underline mt-4">¿Olvidé mi contraseña?</a>
+                </div>
+            </div>
+
+            <!-- Sección de panel de control -->
+            <div id="dashboard-section" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-semibold text-gray-800">Panel de usuario</h2>
+                        <p class="text-sm text-gray-600 mt-1">ID de usuario: <span id="user-id">...</span></p>
+                    </div>
+                    <button id="logout-btn" class="btn btn-secondary text-sm">Cerrar sesión</button>
+                </div>
+
+                <!-- Simulador de rendimiento -->
+                <div class="card mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Simulador de rendimiento</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="investment-amount" class="block text-sm font-medium text-gray-700">Monto a invertir ($10 - $200)</label>
+                            <input type="number" id="investment-amount" class="input mt-1" min="10" max="200" value="10">
+                        </div>
+                        <div>
+                            <label for="investment-months" class="block text-sm font-medium text-gray-700">Plazo (meses)</label>
+                            <input type="number" id="investment-months" class="input mt-1" min="1" max="12" value="1">
+                        </div>
+                        <button id="simulate-btn" class="btn btn-primary w-full mt-4">Simular rendimientos</button>
+                    </div>
+                    <div id="simulation-results" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+                        <p class="text-gray-700 font-medium mb-2">Resultados de la simulación:</p>
+                        <p id="initial-amount-display" class="text-sm text-gray-600">Monto inicial: $10.00</p>
+                        <p id="final-amount-display" class="text-lg font-bold text-gray-900 mt-2">Monto final estimado: $0.00</p>
+                        <p id="total-profit-display" class="text-sm text-green-600">Ganancia total: $0.00</p>
+                    </div>
+                </div>
+
+                <!-- Planes de inversión y pagos -->
+                <div class="card">
+                    <h3 class="text-xl font-semibold mb-4">Planes de inversión</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Plan 1 -->
+                        <div class="p-6 border border-gray-200 rounded-lg flex flex-col justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Plan Básico</h4>
+                                <p class="text-3xl font-extrabold text-gray-900 mt-2">$10</p>
+                                <p class="text-sm text-gray-600">Rendimiento diario estimado del 4%</p>
+                            </div>
+                            <button class="btn w-full mt-4 bg-blue-600 text-white hover:bg-blue-700 pay-btn" data-plan="10">Pagar con PayPal</button>
+                        </div>
+                        <!-- Plan 2 -->
+                        <div class="p-6 border border-gray-200 rounded-lg flex flex-col justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Plan Estándar</h4>
+                                <p class="text-3xl font-extrabold text-gray-900 mt-2">$50</p>
+                                <p class="text-sm text-gray-600">Rendimiento diario estimado del 4%</p>
+                            </div>
+                            <button class="btn w-full mt-4 bg-green-600 text-white hover:bg-green-700 pay-btn" data-plan="50">Pagar con PayPal</button>
+                        </div>
+                        <!-- Plan 3 -->
+                        <div class="p-6 border border-gray-200 rounded-lg flex flex-col justify-between">
+                            <div>
+                                <h4 class="text-lg font-bold">Plan Premium</h4>
+                                <p class="text-3xl font-extrabold text-gray-900 mt-2">$200</p>
+                                <p class="text-sm text-gray-600">Rendimiento diario estimado del 4%</p>
+                            </div>
+                            <button class="btn w-full mt-4 bg-yellow-600 text-white hover:bg-yellow-700 pay-btn" data-plan="200">Pagar con PayPal</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opciones de pago con criptomonedas -->
+                <div class="card mt-8">
+                    <h3 class="text-xl font-semibold mb-4 text-center">Opciones de Pago con Criptomonedas</h3>
+                    <p class="text-gray-600 text-sm text-center mb-4">Escanee el código QR o copie la dirección de la billetera.</p>
+                    <div class="space-y-6">
+                        <!-- Pago con BTC -->
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <h4 class="font-bold text-gray-800">Bitcoin (BTC)</h4>
+                            <p class="text-sm text-gray-600 break-words mt-1" id="btc-address">13FnpLRTAgiCP2PK24cSPe8ZspKs9ghMRK</p>
+                            <button class="btn btn-primary w-full mt-2 text-sm" onclick="copyToClipboard('btc-address')">Copiar Dirección</button>
+                        </div>
+                        <!-- Pago con USDT y TRX -->
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <h4 class="font-bold text-gray-800">USDT (TRC20) & TRX (TRC20)</h4>
+                            <p class="text-sm text-gray-600 break-words mt-1" id="usdt-trx-address">TN7G3QMzrMmAFWcPnjrutMpZe2SvZPBLGq</p>
+                            <button class="btn btn-primary w-full mt-2 text-sm" onclick="copyToClipboard('usdt-trx-address')">Copiar Dirección</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección "Quiénes Somos" -->
+            <section class="card">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Quiénes Somos</h2>
+                <p class="text-gray-600 leading-relaxed">
+                    Somos Inver's America, una plataforma dedicada a democratizar las inversiones, ofreciendo a personas de todos los niveles la oportunidad de hacer crecer su capital. Nuestra misión es simple: proporcionar herramientas, conocimiento y acceso a inversiones seguras y rentables con total transparencia. Creemos en la educación financiera como motor del empoderamiento.
+                </p>
+            </section>
+
+            <!-- Sección "Nuestra Misión y Visión" -->
+            <section class="card">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Misión y Visión</h2>
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Nuestra Misión</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Capacitar a nuestros usuarios para que alcancen la libertad financiera a través de un ecosistema de inversión accesible, seguro y ético. Nos esforzamos por ofrecer las mejores oportunidades y la información más clara para que cada inversión sea una decisión bien informada.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Nuestra Visión</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Ser la plataforma de inversión líder en el continente americano, reconocida por nuestra integridad, innovación tecnológica y el éxito de nuestros inversores. Buscamos construir un futuro donde la inversión inteligente sea una realidad para todos.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección "Políticas" -->
+            <section class="card">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Políticas</h2>
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Política de Privacidad</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Nos comprometemos a proteger tus datos personales. Toda la información que nos proporciones será utilizada únicamente para mejorar tu experiencia y garantizar la seguridad de tus inversiones. No compartimos tus datos con terceros sin tu consentimiento expreso.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Política de Transparencia</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Mantenemos una total transparencia en nuestros rendimientos y operaciones. Los rendimientos simulados y reales se basan en modelos de inversión probados y no en promesas irreales. Todos los costos y términos están claramente definidos antes de cualquier inversión.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Política de Seguridad</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Utilizamos las más avanzadas tecnologías de seguridad para proteger tu capital y tus datos. Las transacciones son cifradas y nuestro sistema está diseñado para prevenir fraudes y accesos no autorizados.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Modal para mensajes -->
+            <div id="message-modal" class="modal">
+                <div class="modal-content">
+                    <h3 id="modal-title" class="text-xl font-bold mb-4"></h3>
+                    <p id="modal-message" class="text-gray-700 mb-6"></p>
+                    <button id="close-modal-btn" class="btn btn-secondary w-full">Cerrar</button>
+                </div>
+            </div>
+
+            <!-- Modal para recuperación de contraseña -->
+            <div id="recovery-modal" class="modal">
+                <div class="modal-content">
+                    <h3 class="text-xl font-bold mb-4">Recuperar Contraseña</h3>
+                    <p class="text-gray-700 mb-4">Ingresa tu correo electrónico para restablecer tu contraseña.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="recovery-email" class="block text-sm font-medium text-gray-700">Correo electrónico</label>
+                            <input type="email" id="recovery-email" class="input mt-1" placeholder="tu_correo@ejemplo.com">
+                        </div>
+                        <button id="recover-btn" class="btn btn-primary w-full">Recuperar</button>
+                    </div>
+                    <button id="close-recovery-modal-btn" class="btn btn-secondary w-full mt-4">Cerrar</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Variables globales proporcionadas por el entorno del canvas
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Inicializar Firebase
+        let app, auth, db;
+        try {
+            if (Object.keys(firebaseConfig).length > 0) {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            } else {
+                console.error("Firebase config is missing. Please provide a valid configuration.");
+            }
+        } catch (e) {
+            console.error("Error initializing Firebase:", e);
+        }
+
+        // Elementos del DOM
+        const authSection = document.getElementById('auth-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+        const forgotPasswordLink = document.getElementById('forgot-password-link');
+        const logoutBtn = document.getElementById('logout-btn');
+        const simulateBtn = document.getElementById('simulate-btn');
+        const investmentAmountInput = document.getElementById('investment-amount');
+        const investmentMonthsInput = document.getElementById('investment-months');
+        const simulationResults = document.getElementById('simulation-results');
+        const initialAmountDisplay = document.getElementById('initial-amount-display');
+        const finalAmountDisplay = document.getElementById('final-amount-display');
+        const totalProfitDisplay = document.getElementById('total-profit-display');
+        const payBtns = document.querySelectorAll('.pay-btn');
+        const messageModal = document.getElementById('message-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const recoveryModal = document.getElementById('recovery-modal');
+        const recoveryEmailInput = document.getElementById('recovery-email');
+        const recoverBtn = document.getElementById('recover-btn');
+        const closeRecoveryModalBtn = document.getElementById('close-recovery-modal-btn');
+        const cryptoTicker = document.getElementById('crypto-ticker');
+        const userIdDisplay = document.getElementById('user-id');
+
+        // Función para mostrar un modal con un mensaje
+        const showModal = (title, message) => {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            messageModal.style.display = 'flex';
+        };
+
+        // Cerrar modal
+        closeModalBtn.addEventListener('click', () => {
+            messageModal.style.display = 'none';
+        });
+
+        // Función para copiar al portapapeles
+        const copyToClipboard = (elementId) => {
+            const el = document.getElementById(elementId);
+            const address = el.textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = address;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showModal("Copiado", "¡La dirección de la billetera ha sido copiada al portapapeles!");
+        };
+        window.copyToClipboard = copyToClipboard; // Hacer la función accesible globalmente desde HTML
+
+        // Manejar los cambios en el estado de autenticación de Firebase
+        if (auth) {
+            onAuthStateChanged(auth, async (user) => {
+                if (user && user.emailVerified) {
+                    userIdDisplay.textContent = user.uid;
+                    authSection.style.display = 'none';
+                    dashboardSection.style.display = 'block';
+                } else if (user) {
+                    // El usuario ha iniciado sesión, pero su correo no ha sido verificado
+                    userIdDisplay.textContent = '...';
+                    authSection.style.display = 'block';
+                    dashboardSection.style.display = 'none';
+                    // Nota: No mostrar un modal aquí, ya que podría interferir con el flujo de registro.
+                    // El modal se muestra en los flujos de login y registro si es necesario.
+                } else {
+                    userIdDisplay.textContent = '...';
+                    authSection.style.display = 'block';
+                    dashboardSection.style.display = 'none';
+                }
+            });
+        }
+
+        // Inicio de sesión inicial con token personalizado o de forma anónima
+        const initializeAuth = async () => {
+            if (auth) {
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Error durante el inicio de sesión inicial:", error);
+                }
+            }
+        };
+
+        // Manejar el inicio de sesión
+        loginBtn.addEventListener('click', async () => {
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+                const user = userCredential.user;
+                if (user && !user.emailVerified) {
+                    // El correo electrónico no está verificado, cerrar sesión y notificar al usuario
+                    await signOut(auth);
+                    showModal("Verifica tu correo electrónico", "Tu cuenta aún no está verificada. Por favor, revisa tu bandeja de entrada y haz clic en el enlace de verificación para continuar.");
+                }
+            } catch (error) {
+                showModal("Error de inicio de sesión", "Credenciales incorrectas o la cuenta no existe.");
+                console.error(error);
+            }
+        });
+
+        // Manejar el registro
+        registerBtn.addEventListener('click', async () => {
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+                const user = userCredential.user;
+                // Enviar correo de verificación
+                await sendEmailVerification(user);
+                // Guardar datos del usuario en Firestore
+                const userRef = doc(db, `artifacts/${appId}/users/${user.uid}/user_data`, 'profile');
+                await setDoc(userRef, { email: user.email, createdAt: new Date() });
+                
+                showModal("Registro exitoso", "Tu cuenta ha sido creada. Por favor, revisa tu bandeja de entrada para un correo de verificación y haz clic en el enlace para activar tu cuenta.");
+            } catch (error) {
+                if (error.code === 'auth/email-already-in-use') {
+                    showModal("Error de registro", "Este correo electrónico ya está registrado. Por favor, inicia sesión.");
+                } else {
+                    showModal("Error de registro", "Ha ocurrido un error al registrar la cuenta.");
+                }
+                console.error(error);
+            }
+        });
+
+        // Manejar el enlace de recuperación de contraseña
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            recoveryModal.style.display = 'flex';
+        });
+
+        // Manejar el botón de recuperación de contraseña
+        recoverBtn.addEventListener('click', async () => {
+            const recoveryEmail = recoveryEmailInput.value;
+            if (recoveryEmail) {
+                try {
+                    await sendPasswordResetEmail(auth, recoveryEmail);
+                    showModal("Correo enviado", "Se ha enviado un correo electrónico para restablecer tu contraseña. Por favor, revisa tu bandeja de entrada.");
+                } catch (error) {
+                    showModal("Error", "No se pudo enviar el correo de recuperación. Asegúrate de que el correo sea correcto.");
+                    console.error(error);
+                }
+            }
+            recoveryModal.style.display = 'none';
+        });
+
+        // Cerrar modal de recuperación
+        closeRecoveryModalBtn.addEventListener('click', () => {
+            recoveryModal.style.display = 'none';
+        });
+
+        // Manejar el cierre de sesión
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error("Error al cerrar sesión:", error);
+            }
+        });
+
+        // Manejar la simulación
+        simulateBtn.addEventListener('click', () => {
+            const amount = parseFloat(investmentAmountInput.value);
+            const months = parseInt(investmentMonthsInput.value);
+
+            if (isNaN(amount) || amount < 10 || amount > 200 || isNaN(months) || months < 1) {
+                showModal("Error de simulación", "Por favor, ingresa montos válidos.");
+                return;
+            }
+
+            // Tasa de rendimiento diario (4%)
+            const dailyRate = 0.04; 
+            const totalDays = months * 30; // Asumiendo 30 días por mes
+
+            // Cálculo del interés compuesto
+            const finalAmount = amount * Math.pow(1 + dailyRate, totalDays);
+            const totalProfit = finalAmount - amount;
+
+            initialAmountDisplay.textContent = `Monto inicial: $${amount.toFixed(2)}`;
+            finalAmountDisplay.textContent = `Monto final estimado: $${finalAmount.toFixed(2)}`;
+            totalProfitDisplay.textContent = `Ganancia total: $${totalProfit.toFixed(2)}`;
+            simulationResults.style.display = 'block';
+        });
+
+        // Manejar la simulación de pago con PayPal
+        payBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (!auth.currentUser) {
+                    showModal("Acceso denegado", "Debes iniciar sesión para realizar un pago.");
+                    return;
+                }
+
+                const planAmount = e.target.getAttribute('data-plan');
+                const paypalEmail = "fg53937174@gmail.com";
+
+                // En una aplicación real, se integraría con la API de PayPal
+                const paypalUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${paypalEmail}&amount=${planAmount}&currency_code=USD&item_name=Plan de Inversión Inver's America`;
+                window.open(paypalUrl, '_blank');
+
+                showModal("Pago redirigido", `Se te está redirigiendo a PayPal para pagar el plan de $${planAmount}.`);
+            });
+        });
+
+        // Simulación de la animación del ticker de criptomonedas
+        const cryptos = [
+            { name: "BTC", initialPrice: 108794, color: '#f7931a' },
+            { name: "USDT", initialPrice: 1.012, color: '#50af95' },
+            { name: "TRX", initialPrice: 0.342, color: '#ee1a26' }
+        ];
+
+        // Función para actualizar los precios de las criptomonedas
+        const updateCryptoPrices = () => {
+            cryptoTicker.innerHTML = ''; // Limpiar el contenido existente
+            cryptos.forEach(crypto => {
+                const fluctuation = (Math.random() - 0.5) * crypto.initialPrice * 0.01; // +/- 1%
+                const newPrice = crypto.initialPrice + fluctuation;
+                const change = newPrice - crypto.initialPrice;
+                const isPositive = change >= 0;
+                
+                const priceElement = document.createElement('div');
+                priceElement.className = 'crypto-item';
+                priceElement.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-semibold" style="color: ${crypto.color}">${crypto.name}</span>
+                        <span class="text-sm font-bold text-gray-800">$${newPrice.toFixed(crypto.name === 'BTC' ? 0 : 4)}</span>
+                    </div>
+                    <span class="text-xs font-bold ${isPositive ? 'text-green-600' : 'text-red-600'}">
+                        ${isPositive ? '▲' : '▼'} ${(Math.abs(change) / crypto.initialPrice * 100).toFixed(2)}%
+                    </span>
+                `;
+                cryptoTicker.appendChild(priceElement);
+            });
+        };
+
+        // Actualizar precios cada 3 segundos
+        setInterval(updateCryptoPrices, 3000);
+        
+        // Llamada inicial para poblar el ticker
+        updateCryptoPrices();
+        initializeAuth();
+    </script>
+</body>
+</html>
